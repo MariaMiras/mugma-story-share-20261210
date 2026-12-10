@@ -4625,4 +4625,43 @@ return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="v
  for(const [label,page] of [['Export Studio','exportStudioPage'],['Activity Log','activity-log']]){const button=document.createElement('button');button.type='button';button.className='sec';button.textContent=label;button.addEventListener('click',()=>showPage(page));shortcuts.append(button);}
  const books=home.querySelector('.v56books');if(books)books.before(shortcuts);else home.append(shortcuts);
 })();
-</script></body></html>
+</script><style>
+/* Writer and editorial workspace use the dashboard's neutral visual language. */
+@media screen {
+ #writingStudioPage,#chapter-workspace { max-width:1100px; margin-inline:auto; color:var(--ui-text); }
+ #writingStudioPage > .v61head,#chapter-workspace > .v61head { display:flex; align-items:center; gap:12px; padding:0 0 18px; margin-bottom:18px; border-bottom:1px solid var(--ui-line); }
+ #writingStudioPage > .v61head h2,#chapter-workspace > .v61head h2 { font:400 clamp(1.6rem,4vw,2.2rem)/1.2 Georgia,serif!important; color:var(--ui-text); }
+ #writingStudioPage .story-editor-grid { gap:24px; }
+ #writingStudioPage .story-editor-main,#chapter-workspace #editorialEditorHost { min-width:0; }
+ #writingStudioPage #v16StoryHeading { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0 0 12px; padding:12px; background:var(--ui-panel); border:1px solid var(--ui-line); border-radius:10px; }
+ #writingStudioPage .reader-nav { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 0; }
+ #writingStudioPage .reader-nav h3 { flex:1; text-align:center; font-family:Georgia,serif; }
+ #writingStudioPage .manuscript-shell { min-height:260px; border-radius:10px; }
+ #writingStudioPage .reader-actions,#writingStudioPage .reader-meta { gap:8px; flex-wrap:wrap; }
+ #writingStudioPage .character-sidebar { position:static; max-height:none; }
+ #writingStudioPage #genTimer:not([hidden]):not([data-whisper="true"]) { display:grid!important; place-items:center; gap:8px; width:100%; max-width:420px; text-align:center; }
+ #writingStudioPage #genTimer[data-whisper="true"] { display:none!important; }
+ #writingStudioPage #genTimer #syncTimerIcon { display:grid; place-items:center; }
+ #writingStudioPage #v49Clock:not([hidden]) { color:var(--ui-text); font-size:1.5rem; font-variant-numeric:tabular-nums; }
+ #writingStudioPage #errorWhisper:not([hidden]) { display:flex!important; align-items:center; justify-content:center; gap:12px; text-align:center; }
+ #chapter-workspace .writer-chapter-previews,#chapter-workspace .chapter-outline-panel,#chapter-workspace #mugmaChapterList { margin:16px 0; padding:16px; background:var(--ui-panel); border:1px solid var(--ui-line); border-radius:10px; }
+ #chapter-workspace .chapter-outline-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+ #chapter-workspace #chapterFloat[open] { padding:clamp(14px,3vw,24px); }
+ #chapter-workspace #chapterFloat .v57editorhead { padding-bottom:12px; margin-bottom:14px; border-bottom:1px solid var(--ui-line); }
+ #chapter-workspace #chapterFloat .v57editorhead h2 { font:400 1.35rem Georgia,serif; }
+ #chapter-workspace #chapterRich { box-sizing:border-box; min-height:360px; padding:18px; border:1px solid var(--ui-line); border-radius:8px; line-height:1.7; }
+ #chapter-workspace .editorial-reading { background:var(--ui-raised); }
+ #chapter-workspace .editorial-reading h3 { font:400 1.25rem Georgia,serif; margin:0 0 12px; }
+ @media(max-width:800px) {
+  #writingStudioPage .story-editor-grid { grid-template-columns:minmax(0,1fr)!important; }
+  #writingStudioPage .character-sidebar { border-left:0; border-top:1px solid var(--ui-line); padding:16px 0 0; }
+  #chapter-workspace #chapterRich { min-height:260px; }
+ }
+ @media(max-width:480px) {
+  #writingStudioPage > .v61head,#chapter-workspace > .v61head { align-items:flex-start; }
+  #writingStudioPage #v16StoryHeading { padding:10px; }
+  #chapter-workspace .writer-chapter-previews,#chapter-workspace .chapter-outline-panel,#chapter-workspace #mugmaChapterList { padding:12px; }
+  #chapter-workspace .editorial-live-layout { gap:12px; }
+ }
+}
+</style></body></html>
