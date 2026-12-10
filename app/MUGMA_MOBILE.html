@@ -834,7 +834,6 @@ const SAFE = {
   COOLDOWN_MS: 2000,
   MAX_CHAPTERS: 500,
   RATE_LIMIT_429_WAIT: 60000,
-  RETRY_WAIT_MS: 50000,
 };
 let _lastAIAt = 0;
 let providerBlockedUntil=0, recentRateLimitUntil=0;
@@ -1789,13 +1788,16 @@ async function v5Run(fresh, wholeRegeneration=false, manualRetry=false) {
     notify(fresh ? "Starting generation..." : "Continuing story...");
 
     if (manualRetry) {
-      const delay=Math.max(SAFE.RETRY_WAIT_MS,providerBlockedUntil-Date.now());
+      const delay=Math.max(0,providerBlockedUntil-Date.now());
       if(delay>3600000)throw Error("Provider requests a wait longer than one hour. Resume later.");
-      bunnyStage("retry","Bunny is resting…", "Retrying unfinished story",false,delay);
-      timerCountdown(delay); waitOpen(generatingSection||"Story retry",delay,syncDeadline);
-      await interruptibleWait(Math.max(0,syncDeadline-Date.now()));
-      if(v5Stop)return;
-      waitResume(); bunnyStage("resuming","Resuming…","Retrying unfinished story");
+      if(delay>0){
+        bunnyStage("retry","Bunny is resting…", "Retrying unfinished story",false,delay);
+        timerCountdown(delay); waitOpen(generatingSection||"Story retry",delay,syncDeadline);
+        await interruptibleWait(Math.max(0,syncDeadline-Date.now()));
+        if(v5Stop)return;
+        waitResume();
+      }
+      bunnyStage("resuming","Resuming…","Retrying unfinished story");
     }
 
     const isInfinite = settings.mode === "auto";
@@ -1855,7 +1857,7 @@ async function v5Run(fresh, wholeRegeneration=false, manualRetry=false) {
           if (retryReason.startsWith("Manuscript changed during generation")) throw e;
           if ([400, 401, 402, 403, 404, 413, 414].includes(e.status)) throw e;
           if (attempt >= 5) throw e;
-          const delay = Math.max(SAFE.RETRY_WAIT_MS,retryDelay(e,attempt-1),providerBlockedUntil-Date.now());
+          const delay = Math.max(retryDelay(e,attempt-1),providerBlockedUntil-Date.now());
           if (delay > 3600000) throw new Error("Provider requests a wait longer than one hour. Resume later.");
           // Completed sections were already committed; do not rewrite storage during retry.
           notify(`${section}: ${e.message}. Retrying in ${Math.ceil(delay / 1000)}s (${attempt}/5). Saved chapters retained.`);

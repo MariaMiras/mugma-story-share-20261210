@@ -1,4 +1,4 @@
-const CACHE = 'mugma-app-shell-v10';
+const CACHE = 'mugma-app-shell-v11';
 const SHELL = ['./MUGMA_MOBILE.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './favicon.png?v=9', './apple-touch-icon.png?v=9'];
 
 self.addEventListener('install', event => {
