@@ -273,9 +273,16 @@ button.stop { background: linear-gradient(135deg, #e85555, #b02f4a); }
 dialog:not([open]) { display:none !important; }
 dialog::backdrop { background:#0009; }
 #ideaDialog #idea { min-height:240px; }
+#ideaDialog .idea-actions { display:flex; justify-content:center; align-items:center; gap:10px; flex-wrap:wrap; margin:14px 0; }
+#ideaDialog .idea-actions button { display:inline-flex; align-items:center; justify-content:center; flex:0 0 86px; width:86px; height:86px; min-height:86px; border-radius:50%; padding:8px; white-space:normal; line-height:1.2; text-align:center; color:#fff; border:1px solid #ffffff55; box-shadow:0 4px 14px #0004; }
+#ideaDialog #ideaNext, #ideaDialog #reviewPrompt { background:linear-gradient(145deg,#a05ce3,#6043bd); }
+#ideaDialog #ideaBack { background:linear-gradient(145deg,#488dc8,#415ca7); }
+#ideaDialog #undoPrompt { background:linear-gradient(145deg,#c66f9d,#9a4c89); }
+#ideaDialog #doneIdea { background:linear-gradient(145deg,#48a98f,#277c76); }
+#ideaDialog .idea-actions button:disabled { opacity:.45; }
+#ideaDialog .idea-step-title { margin:0 0 12px; }
 @media (max-width: 600px) {
-  #ideaDialog .idea-actions { display:flex; justify-content:center; align-items:center; gap:10px; flex-wrap:wrap; }
-  #ideaDialog .idea-actions button { flex:0 0 88px; width:88px; height:88px; min-height:88px; border-radius:50%; padding:8px; white-space:normal; line-height:1.2; text-align:center; }
+  #ideaDialog { box-sizing:border-box; max-width:calc(100vw - 20px); }
   #ideaDialog .prompt-wait { width:100%; box-sizing:border-box; text-align:center; }
   #ideaDialog .prompt-wait svg { display:block; margin-inline:auto; flex:none; }
 }
@@ -476,6 +483,7 @@ dialog::backdrop{background:#050812aa}
             <h2>Storyline Idea / Prompt</h2>
             <button type="button" class="sec" id="closeIdea" aria-label="Close prompt">✕ Close</button>
           </div>
+          <section id="ideaDraftStep" aria-label="Your idea">
           <div class="field">
             <label for="idea">Storyline Idea / Prompt</label>
             <textarea maxlength="8000" id="idea" placeholder="Write an idea or leave blank and click Generate Prompt for an AI suggestion."></textarea>
@@ -488,18 +496,26 @@ dialog::backdrop{background:#050812aa}
               <button type="button" class="sec" id="stopPrompt">Stop</button>
             </div>
           </div>
-          <p class="hint" id="promptSettings"></p>
-          <label for="promptAction">What would you like to do?</label>
-          <select id="promptAction"><option value="develop">Develop my idea</option><option value="alternative">Create a different idea</option><option value="translate">Translate my idea naturally</option><option value="style">Rewrite my idea in the selected style</option></select>
-          <label for="promptDirection">Your creative direction <span class="hint">(optional)</span></label>
-          <textarea id="promptDirection" maxlength="1000" placeholder="For example: make it more intimate, hopeful, or conversational."></textarea>
-          <p class="hint">Language and writing style come from your story settings. These actions change only the idea, not your manuscript.</p>
           <p id="promptCount" class="hint"></p>
           <div class="idea-actions">
-            <button type="button" class="sec" id="reviewPrompt">Generate Prompt</button>
+            <button type="button" id="ideaNext">Next: AI options</button>
             <button type="button" class="sec" id="undoPrompt" disabled>Undo AI change</button>
             <button type="button" id="doneIdea">Done</button>
           </div>
+          </section>
+          <section id="ideaOptionsStep" aria-label="AI options" hidden>
+          <p class="hint" id="promptSettings"></p>
+          <h3 class="idea-step-title">What would you like to do?</h3>
+          <label for="promptAction">Choose an action</label>
+          <select id="promptAction"><option value="develop">Develop my idea</option><option value="alternative">Create a different idea</option><option value="translate">Translate my idea naturally</option><option value="style">Rewrite my idea in the selected style</option></select>
+          <label for="promptDirection">Your creative direction <span class="hint">(optional)</span></label>
+          <textarea id="promptDirection" maxlength="1000" placeholder="Express your idea"></textarea>
+          <p class="hint">Language and writing style come from your story settings. These actions change only the idea, not your manuscript.</p>
+          <div class="idea-actions">
+            <button type="button" id="ideaBack">Back to idea</button>
+            <button type="button" class="sec" id="reviewPrompt">Generate Prompt</button>
+          </div>
+          </section>
           <p id="promptGenerationStatus" class="hint" role="status"></p>
         </dialog>
         <div class="settings-grid">
@@ -2471,10 +2487,18 @@ $("idea").addEventListener("input", () => {
 });
 $("openIdea").addEventListener("click", () => {
   refreshIdeaPreview();
+  showIdeaStep(false);
   const s = getSettings();
   $("promptSettings").textContent = [s.genre, s.language, s.style, s.audience, s.pov, s.chapters + " chapters", s.words + " words/chapter"].join(" · ");
   $("ideaDialog").showModal();
 });
+function showIdeaStep(options) {
+  $("ideaDraftStep").hidden = options;
+  $("ideaOptionsStep").hidden = !options;
+  $("ideaDialog").scrollTop = 0;
+}
+$("ideaNext").addEventListener("click", () => { if(!promptBusy){showIdeaStep(true);$("promptAction").focus();} });
+$("ideaBack").addEventListener("click", () => { if(!promptBusy){showIdeaStep(false);$("idea").focus();} });
 $("closeIdea").addEventListener("click", () => $("ideaDialog").close());
 $("doneIdea").addEventListener("click", () => $("ideaDialog").close());
 $("ideaDialog").addEventListener("close", refreshIdeaPreview);
@@ -2544,10 +2568,11 @@ $("reviewPrompt").addEventListener("click", async () => {
   }
   if (promptUndo && original !== promptUndo.after && !confirm("Generating will replace your current edits. Continue?")) return;
   promptBusy = true; promptCancel = false;
+  showIdeaStep(false);
   $("reviewPrompt").textContent = "Generate Prompt";
   try {
     startPromptWait();
-    for (const id of ["reviewPrompt","undoPrompt","promptAction","promptDirection","doneIdea","closeIdea","idea","genBtn","continueBtn","aiProvider","aiModel","pollinationsKey","testAI"]) {
+    for (const id of ["reviewPrompt","undoPrompt","ideaNext","ideaBack","promptAction","promptDirection","doneIdea","closeIdea","idea","genBtn","continueBtn","aiProvider","aiModel","pollinationsKey","testAI"]) {
       const el = $(id); if (el) el.disabled = true;
     }
     $("promptGenerationStatus").textContent = "Bunny is thinking… Generating prompt…";
@@ -2577,7 +2602,7 @@ $("reviewPrompt").addEventListener("click", async () => {
     promptBusy = false;
     if(!waitPaused||promptCancel)waitClose();
     endPromptWait();
-    for (const id of ["reviewPrompt","promptAction","promptDirection","doneIdea","closeIdea","idea","genBtn","continueBtn","aiProvider","aiModel","pollinationsKey","testAI"]) {
+    for (const id of ["reviewPrompt","ideaNext","ideaBack","promptAction","promptDirection","doneIdea","closeIdea","idea","genBtn","continueBtn","aiProvider","aiModel","pollinationsKey","testAI"]) {
       const el = $(id); if (el) el.disabled = v5Busy;
     }
     $("undoPrompt").disabled = v5Busy || !promptUndo;
