@@ -4614,4 +4614,15 @@ return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="v
  rich.addEventListener('input',updatePreview);new MutationObserver(updatePreview).observe(rich,{childList:true,characterData:true,subtree:true});updatePreview();
  const pageButton=document.querySelector('.mugma-nav button[data-page="chapter-workspace"]');if(pageButton){pageButton.setAttribute('aria-label','Editorial Workspace');pageButton.title='Read and edit chapters';const label=pageButton.querySelector('span');if(label)label.textContent='Editorial Workspace';}
 })();
+</script><style>
+#v56Home .dashboard-shortcuts { display:flex; flex-wrap:wrap; gap:10px; margin:4px 0; }
+#v56Home .dashboard-shortcuts button { min-height:44px; padding:10px 16px; }
+@media(max-width:480px){#v56Home .dashboard-shortcuts button{flex:1 1 140px;}}
+</style><script>
+(()=>{
+ const home=document.getElementById('v56Home');if(!home)return;
+ const shortcuts=document.createElement('div');shortcuts.className='dashboard-shortcuts';shortcuts.setAttribute('aria-label','Dashboard shortcuts');
+ for(const [label,page] of [['Export Studio','exportStudioPage'],['Activity Log','activity-log']]){const button=document.createElement('button');button.type='button';button.className='sec';button.textContent=label;button.addEventListener('click',()=>showPage(page));shortcuts.append(button);}
+ const books=home.querySelector('.v56books');if(books)books.before(shortcuts);else home.append(shortcuts);
+})();
 </script></body></html>
