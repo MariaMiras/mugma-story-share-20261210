@@ -649,15 +649,6 @@ dialog::backdrop{background:#050812aa}
             </div>
           </aside>
         </div>
-        <section class="writer-chapter-previews">
-          <div class="chapter-outline-heading">
-            <div><h3>Chapter Preview Thumbnails</h3><p class="hint">Live previews of the chapters in your current story.</p></div>
-            <button class="sec" type="button" id="refreshWriterThumbnailsBtn">↻ Refresh All</button>
-          </div>
-          <div id="writerChapterThumbnailGrid" class="writer-chapter-preview-grid">
-            <div class="library-empty">Generate or open a story to see chapter previews.</div>
-          </div>
-        </section>
         <section class="card rev-window" id="revisionWorkspace" hidden>
           <div class="rev-head">
             <div><h2>Revision Workspace</h2><p class="hint">Edit manuscript</p></div>
@@ -687,7 +678,16 @@ dialog::backdrop{background:#050812aa}
       </section>
 
       <section class="card chapter-workspace app-page hidden" id="chapter-workspace">
-        <h2>Chapter Workspace</h2>
+        <h2>Editorial Workspace</h2>
+        <p class="hint">Choose a chapter to read and edit it together. Edits are saved using the existing chapter safeguards.</p>
+        <section class="writer-chapter-previews">
+          <div class="chapter-outline-heading">
+            <div><h3>Chapter previews</h3><p class="hint">Choose a chapter to open it in the editor.</p></div>
+            <button class="sec" type="button" id="refreshWriterThumbnailsBtn">↻ Refresh All</button>
+          </div>
+          <div id="writerChapterThumbnailGrid" class="writer-chapter-preview-grid"><div class="library-empty">Generate or open a story to see chapter previews.</div></div>
+        </section>
+        <div id="editorialEditorHost"></div>
         <div class="chapter-outline-panel" id="sidebarOutline">
           <div class="chapter-outline-heading">
             <h2>Story Editor's Outline</h2>
@@ -1301,7 +1301,7 @@ function showPage(pageId) {
   if (pageId === "story-library-panel") renderLibrary();
   if(pageId === "exportStudioPage" && window.v39Populate) window.v39Populate();
   if (pageId === "activity-log") renderActivity();
-  if (pageId === "chapter-workspace") { renderSavedChapters(); mugmaRenderChapterOutline(); }
+  if (pageId === "chapter-workspace") { renderSavedChapters(); mugmaRenderChapterOutline(); mugmaRenderWriterThumbnails(); }
 }
 
 /* =========================================================
@@ -1618,7 +1618,7 @@ function mugmaRenderWriterThumbnails() {
       <button class="sec writer-thumbnail-open" data-idx="${index}">Open Chapter</button>`;
     card.querySelector(".writer-thumbnail-open").addEventListener("click", () => {
       if (!$("bunnyLoader").hidden) $("bunnyPeek").click();
-      openSection(chapter, false, true);
+      openSection(chapter, true, true);
     });
     card.querySelector(".writer-thumbnail-refresh").addEventListener("click", () => {
       const latest = splitChapters($("output").value)[index];
@@ -2332,7 +2332,7 @@ const rich = $("chapterRich"), rawChapter = $("mugmaChapterContent");
 const nativeValue = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,"value");
 function syncRichText(){nativeValue.set.call(rawChapter,rich.innerText);mugmaUpdateStats();}
 Object.defineProperty(rawChapter,"value",{get(){return nativeValue.get.call(this)},set(v){nativeValue.set.call(this,v);rich.textContent=v;}});
-function showChapterFloat(){updateEditorNav();const d=$("chapterFloat"); if(!d.open)d.showModal(); rich.focus();}
+function showChapterFloat(){updateEditorNav();const d=$("chapterFloat");showPage("chapter-workspace");if(!d.open)d.show();rich.focus();}
 function closeChapterEditor(){if(allowSwitch()) $("chapterFloat").close();}
 function exportMugmaBackup(){const data={};for(const key of [STORAGE_KEY,CHAPTER_STORAGE_KEY,ACTIVITY_KEY,LIBRARY_META_KEY,NOTES_KEY])data[key]=localStorage.getItem(key);const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="MUGMA-backup-"+Date.now()+".json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
 
@@ -4589,5 +4589,29 @@ return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="v
  nav.addEventListener('click',event=>{if(event.target.closest('button[data-page]'))setDrawer(false,true);});
  document.addEventListener('keydown',event=>{if(!opened)return;if(event.key==='Escape'){event.preventDefault();setDrawer(false,true);return;}if(event.key==='Tab'){const items=[...nav.querySelectorAll('button[data-page],.mobile-drawer-close')].filter(b=>!b.disabled&&b.getClientRects().length);if(!items.length)return;const first=items[0],last=items[items.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
  mobile.addEventListener('change',()=>setDrawer(false));setDrawer(false);
+})();
+</script><style>
+#writingStudioPage { max-width:1100px; margin-inline:auto; }
+#writingStudioPage > div:first-child h2 { font-family:Georgia,serif; font-size:clamp(1.6rem,4vw,2.2rem); }
+#writingStudioPage .story-editor-main { min-width:0; }
+#writingStudioPage .manuscript-shell { background:var(--ui-panel); border:1px solid var(--ui-line); padding:clamp(16px,3vw,28px); }
+#writingStudioPage #genTimer:not([hidden]) { display:grid!important; margin:12px auto!important; padding:14px!important; background:var(--ui-panel)!important; border:1px solid var(--ui-line)!important; border-radius:10px; }
+#writingStudioPage #errorWhisper:not([hidden]) { background:var(--ui-panel); border:1px solid var(--ui-line); border-radius:10px; padding:14px; }
+#chapter-workspace #chapterFloat[open],#chapter-workspace #chapterFloat.chapter-focus[open] { position:static!important; inset:auto!important; transform:none!important; display:block; box-sizing:border-box; width:100%!important; max-width:100%!important; height:auto!important; max-height:none!important; margin:18px 0; padding:16px; overflow:visible; border:1px solid var(--ui-line); border-radius:10px; background:var(--ui-panel); color:var(--ui-text); }
+#chapter-workspace .editorial-live-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:18px; align-items:start; }
+#chapter-workspace .editorial-reading { min-width:0; border:1px solid var(--ui-line); border-radius:8px; padding:16px; background:var(--ui-raised); }
+#chapter-workspace .editorial-reading-text { white-space:pre-wrap; overflow-wrap:anywhere; font:16px/1.7 Georgia,serif; max-height:70vh; overflow:auto; }
+@media(max-width:800px){#chapter-workspace .editorial-live-layout{grid-template-columns:minmax(0,1fr)}#chapter-workspace .editorial-reading-text{max-height:32vh}}
+</style><script>
+(()=>{
+ const E=id=>document.getElementById(id),editor=E('chapterFloat'),host=E('editorialEditorHost'),rich=E('chapterRich');
+ if(!editor||!host||!rich)return;
+ host.append(editor);
+ const canvas=rich.parentElement,layout=document.createElement('div'),reading=document.createElement('aside'),title=document.createElement('h3'),preview=document.createElement('div');
+ layout.className='editorial-live-layout';reading.className='editorial-reading';title.textContent='Reading preview';preview.className='editorial-reading-text';preview.setAttribute('aria-label','Live chapter reading preview');
+ canvas.insertBefore(layout,rich);layout.append(rich,reading);reading.append(title,preview);
+ function updatePreview(){preview.textContent=rich.innerText||'Your chapter preview will appear here as you write.';}
+ rich.addEventListener('input',updatePreview);new MutationObserver(updatePreview).observe(rich,{childList:true,characterData:true,subtree:true});updatePreview();
+ const pageButton=document.querySelector('.mugma-nav button[data-page="chapter-workspace"]');if(pageButton){pageButton.setAttribute('aria-label','Editorial Workspace');pageButton.title='Read and edit chapters';const label=pageButton.querySelector('span');if(label)label.textContent='Editorial Workspace';}
 })();
 </script></body></html>
