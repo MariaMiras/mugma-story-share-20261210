@@ -1,0 +1,27 @@
+:root {
+  --bg-primary:#151121; --bg-secondary:#21192e; --surface:#292039;
+  --surface-raised:#352747; --border:#514064; --purple-primary:#a16de7;
+  --purple-light:#e9d5ff; --purple-accent:#b78aef; --text-primary:#f6efff;
+  --text-secondary:#c5b6d7; --paper:#fff4e6; --paper-text:#33213e;
+  --radius-small:8px; --radius-button:12px; --radius-card:16px;
+  --radius-modal:20px; --font-ui:system-ui,sans-serif;
+  --font-manuscript:Georgia,serif; --transition:180ms ease;
+}
+@media (max-width:680px) {
+  body { background:var(--bg-primary)!important; color:var(--text-primary); padding-bottom:calc(78px + env(safe-area-inset-bottom))!important; }
+  .wrap { background:var(--bg-secondary)!important; border-color:var(--border)!important; }
+  .header { border-radius:var(--radius-card)!important; }
+  #mugmaMobileShortcuts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:12px 0; }
+  #mugmaMobileShortcuts button { min-width:0; min-height:64px; display:flex; align-items:center; justify-content:flex-start; text-align:left; gap:10px; padding:10px; color:var(--text-primary); background:var(--surface-raised); border:1px solid var(--border); border-radius:var(--radius-button); box-shadow:none; }
+  #mugmaMobileShortcuts button span { font-size:1.15rem; color:var(--purple-light); }
+  #mugmaMobileBottom { position:fixed; inset:auto 0 0; z-index:1000; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:3px; padding:6px 6px calc(6px + env(safe-area-inset-bottom)); background:var(--bg-secondary); border-top:1px solid var(--border); }
+  #mugmaMobileBottom button { min-width:0; min-height:48px; padding:4px; display:flex; flex-direction:column; gap:2px; color:var(--text-secondary); background:transparent; border:0; border-radius:var(--radius-small); box-shadow:none; font-size:11px; }
+  #mugmaMobileBottom button[aria-current="page"] { background:var(--surface-raised); color:var(--text-primary); }
+  #mugmaMobileBottom button span { font-size:17px; line-height:1; }
+  .mugma-mobile-more[open] { position:fixed; inset:auto 12px calc(74px + env(safe-area-inset-bottom)); margin:0; width:auto; max-width:none; padding:16px; display:grid; gap:8px; color:var(--text-primary); background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-modal); }
+  .mugma-mobile-more::backdrop { background:#100b19aa; }
+  #writingStudioPage #manuscriptShell { max-height:280px!important; overflow-y:auto!important; overflow-wrap:break-word; padding:18px!important; border-radius:var(--radius-button); background:var(--paper)!important; color:var(--paper-text)!important; font:15px/1.75 var(--font-manuscript)!important; }
+  #writingStudioPage #manuscriptBodyText { white-space:pre-wrap; color:inherit; font:inherit; }
+  :focus-visible { outline:2px solid var(--purple-accent)!important; outline-offset:2px; }
+}
+@media (prefers-reduced-motion:reduce) { #mugmaMobileShortcuts button,#mugmaMobileBottom button { transition:none!important; } }

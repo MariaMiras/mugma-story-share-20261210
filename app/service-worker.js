@@ -1,5 +1,5 @@
-const CACHE = 'mugma-app-shell-v15';
-const SHELL = ['./MUGMA_MOBILE.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './favicon.png?v=9', './apple-touch-icon.png?v=14'];
+const CACHE = 'mugma-app-shell-v22';
+const SHELL = ['./MUGMA_MOBILE.html', './mugma-mobile-reference.css', './mugma-mobile-reference.js', './mugma-export-names.js', './mugma-export-controls.js', './mugma-reading-engine.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './favicon.png?v=9', './apple-touch-icon.png?v=14'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)));
