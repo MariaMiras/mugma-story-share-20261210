@@ -1456,12 +1456,16 @@ async function callPollinations(prompt, signal) {
 }
 async function requestPollinations(prompt, signal) {
   const { base, model, key, classic } = resolveAI();
-  const gap = Math.max(0, Math.max(_lastAIAt + (classic ? 46000 : SAFE.MIN_GAP_MS),providerBlockedUntil) - Date.now());
+  // Avoid the previous unconditional 46-second delay after every Classic request.
+  // A provider rate-limit response still sets providerBlockedUntil below.
+  const gap = Math.max(0, Math.max(_lastAIAt + (classic ? 6000 : SAFE.MIN_GAP_MS),providerBlockedUntil) - Date.now());
   if(signal?.aborted)throw new DOMException("Aborted","AbortError");
   if (gap > 0) {
     diagnostic("Pacing", `waiting ${Math.ceil(gap / 1000)}s`);
+    if (v5Busy) bunnyStage("retry", "Waiting before the next request…", "Provider pacing", false, gap);
     await new Promise((resolve,reject)=>{const abort=()=>{clearTimeout(timer);signal?.removeEventListener("abort",abort);reject(new DOMException("Aborted","AbortError"));};const timer=setTimeout(()=>{signal?.removeEventListener("abort",abort);resolve();},gap);signal?.addEventListener("abort",abort,{once:true});});
     if(signal?.aborted)throw new DOMException("Aborted","AbortError");
+    if (v5Busy) bunnyStage("resuming", "Connecting to AI…", generatingSection || "Story generation");
   }
   _lastAIAt = Date.now();
   diagnostic("Requesting AI", `${prompt.length} prompt chars`);
@@ -1532,6 +1536,7 @@ function retryDelay(e,i){
   const h=e.retryAfter; const w=h?(/^\d+$/.test(h)?Number(h)*1000:Date.parse(h)-Date.now()):0;
   const validation=/Incorrect chapter heading|Response too short|Duplicate content|Empty AI response|TRUNCATED/i.test(e.message||'');
   const schedule=e.status===429?[30000,60000,120000,300000]:validation?[1000,1400,2700,5000]:[1000,1700,3400,6700];
+  if(e.status===429 && Number.isFinite(w) && w>0) return Math.max(1000,w);
   return Math.max(e.status===429?30000:1000,schedule[Math.min(i,3)],Number.isFinite(w)?w:0);
 }
 async function recoverAI(task, onPhase, cancelled=()=>false){for(let i=0;;i++){if(cancelled())throw Error('Stopped by user');try{const result=await task();if(cancelled())throw Error('Stopped by user');waitClose();return result;}catch(e){if(cancelled()||i>=4||[400,401,402,403,404,409,413,414].includes(e.status))throw e;const delay=retryDelay(e,i);if(delay>3600000)throw Error('Provider requires a wait longer than one hour. Resume later.');diagnostic('Cooldown',e.message);const end=Date.now()+delay;onPhase('cool',end);waitOpen('AI request',delay,end);while(Date.now()<end&&!cancelled())await sleep(250);if(cancelled())throw Error('Stopped by user');onPhase('resume',0);waitResume();}}}
@@ -4685,7 +4690,8 @@ return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="v
    const label=control.querySelector('span');
    if(label&&v5Busy){
      const cooling=syncPhase==='cool'||(waitDeadline>Date.now()&&!waitPaused);
-     label.textContent=cooling?'Cooling down · tap to stop':'Generating · tap to stop';
+     const deadline=Math.max(syncDeadline||0,waitDeadline||0);
+     label.textContent=cooling&&deadline>Date.now()?'Waiting '+Math.ceil((deadline-Date.now())/1000)+'s · tap to stop':'Generating · tap to stop';
    }
  };
  window.v49Sync();
